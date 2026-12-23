@@ -1,0 +1,23 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# MATLAB
+*.asv
+*.m~
+slprj/
+*.slxc
+sccprj/
+
+# SolidWorks lock/temp
+~$*
+*.sldasm.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

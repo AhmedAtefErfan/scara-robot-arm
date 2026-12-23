@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<robot name="scara">
+<link name="world"/>
+<joint name="world_fixed" type="fixed"><parent link="world"/><child link="base_link"/><origin xyz="0 0 0"/></joint>
+<link name="base_link">
+    <inertial><origin xyz="-0.00000 -0.00000 0.10968"/><mass value="7.542"/>
+      <inertia ixx="0.0529697" ixy="5.013e-11" ixz="3.07968e-10" iyy="0.0529697" iyz="3.08312e-07" izz="0.0419157"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://scara_writes_ahmed/meshes/part1.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="base_link_mat"><color rgba="0.05 0.05 0.05 1"/></material></visual>
+    <collision><origin xyz="0 0 0.113"/><geometry><box size="0.22 0.22 0.22"/></geometry></collision>
+</link>
+<link name="link_1">
+    <inertial><origin xyz="0.14579 -0.00005 0.29211"/><mass value="7.998"/>
+      <inertia ixx="0.027608" ixy="5.99721e-05" ixz="-0.0132126" iyy="0.203496" iyz="4.51702e-06" izz="0.216552"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://scara_writes_ahmed/meshes/link2.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="link_1_mat"><color rgba="0.08 0.08 0.08 1"/></material></visual>
+    <collision><origin xyz="0.17 0 0.288"/><geometry><box size="0.54 0.20 0.13"/></geometry></collision>
+</link>
+<link name="link_2">
+    <inertial><origin xyz="0.17291 -0.00009 0.44006"/><mass value="22.177"/>
+      <inertia ixx="0.222432" ixy="-8.45981e-05" ixz="0.0578504" iyy="0.761449" iyz="1.18311e-05" izz="0.631811"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://scara_writes_ahmed/meshes/link3.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="link_2_mat"><color rgba="0.45 0.08 0.10 1"/></material></visual>
+    <collision><origin xyz="0.23 0 0.38"/><geometry><box size="0.66 0.20 0.30"/></geometry></collision>
+</link>
+<link name="link_3">
+    <inertial><origin xyz="-0.00003 -0.00002 0.39821"/><mass value="0.559"/>
+      <inertia ixx="0.00900499" ixy="-4.70847e-09" ixz="2.12482e-09" iyy="0.00900496" iyz="1.0167e-08" izz="0.00012534"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://scara_writes_ahmed/meshes/link4.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="link_3_mat"><color rgba="0.83 0.62 0.15 1"/></material></visual>
+    <collision><origin xyz="0 0 0.387"/><geometry><cylinder radius="0.03" length="0.42"/></geometry></collision>
+</link>
+<link name="tool_link">
+    <inertial><origin xyz="-0.00003 -0.00002 0.18697"/><mass value="0.0314"/>
+      <inertia ixx="1.12301e-05" ixy="7.9581e-11" ixz="3.89361e-20" iyy="1.12305e-05" iyz="2.38073e-20" izz="2.03673e-05"/></inertial>
+    <visual><origin xyz="0 0 0"/><geometry><mesh filename="package://scara_writes_ahmed/meshes/last_coo.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="tool_link_mat"><color rgba="0.55 0.55 0.58 1"/></material></visual>
+    <collision><origin xyz="0 0 0.187"/><geometry><cylinder radius="0.03" length="0.02"/></geometry></collision>
+<visual><origin xyz="0 0 0.1485"/><geometry><cylinder radius="0.006" length="0.097"/></geometry>
+      <material name="pen_mat"><color rgba="0.1 0.1 0.6 1"/></material></visual>
+    <visual><origin xyz="0 0 0.105" rpy="3.14159 0 0"/><geometry><cylinder radius="0.002" length="0.01"/></geometry>
+      <material name="pen_tip_mat"><color rgba="0.05 0.05 0.05 1"/></material></visual>
+</link>
+<joint name="joint_1" type="revolute"><parent link="base_link"/><child link="link_1"/>
+    <origin xyz="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.53" upper="2.53" effort="700" velocity="80"/></joint>
+<joint name="joint_2" type="revolute"><parent link="link_1"/><child link="link_2"/>
+    <origin xyz="0.36 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.53" upper="2.53" effort="400" velocity="50"/></joint>
+<joint name="joint_3" type="prismatic"><parent link="link_2"/><child link="link_3"/>
+    <origin xyz="0.49 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.15" effort="150" velocity="8"/></joint>
+<joint name="joint_4" type="revolute"><parent link="link_3"/><child link="tool_link"/>
+    <origin xyz="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="10" velocity="0.5"/></joint>
+<gazebo><plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>joint_1</joint_name><p_gain>3000</p_gain><i_gain>0</i_gain><d_gain>300</d_gain>
+    <cmd_max>2000</cmd_max><cmd_min>-2000</cmd_min></plugin></gazebo>
+<gazebo><plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>joint_2</joint_name><p_gain>2000</p_gain><i_gain>0</i_gain><d_gain>200</d_gain>
+    <cmd_max>2000</cmd_max><cmd_min>-2000</cmd_min></plugin></gazebo>
+<gazebo><plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>joint_3</joint_name><p_gain>4000</p_gain><i_gain>200</i_gain><d_gain>200</d_gain>
+    <cmd_max>2000</cmd_max><cmd_min>-2000</cmd_min></plugin></gazebo>
+<gazebo><plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>joint_4</joint_name><p_gain>50</p_gain><i_gain>0</i_gain><d_gain>5</d_gain>
+    <cmd_max>2000</cmd_max><cmd_min>-2000</cmd_min></plugin></gazebo>
+<gazebo><plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/></gazebo>
+</robot>

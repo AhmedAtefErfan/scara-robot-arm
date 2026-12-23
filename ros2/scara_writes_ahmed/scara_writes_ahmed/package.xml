@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>scara_writes_ahmed</name>
+  <version>0.1.0</version>
+  <description>Ahmed's 4-DoF SCARA (his SolidWorks STLs) writing AHMED in Gazebo, ROS 2 Jazzy.</description>
+  <maintainer email="ahmed@example.com">Ahmed Atef</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <depend>rclpy</depend><depend>std_msgs</depend><depend>sensor_msgs</depend>
+  <depend>robot_state_publisher</depend><depend>ros_gz_sim</depend><depend>ros_gz_bridge</depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
