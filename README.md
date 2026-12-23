@@ -1,71 +1,104 @@
-# 4-DoF SCARA Robot — SolidWorks, MATLAB/Simulink/Simscape & ROS 2
+# SCARA Robot Arm — Model-Based Design & ROS 2
 
-**Author:** Ahmed Atef Erfan Ibrahim — Mechatronics Engineering, Benha University, Faculty of Engineering at Shoubra.
+![MATLAB](https://img.shields.io/badge/MATLAB-R2025b-orange)
+![Simulink](https://img.shields.io/badge/Simulink-PID%20Control-blue)
+![Simscape](https://img.shields.io/badge/Simscape-Multibody-green)
+![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-purple)
+![Gazebo](https://img.shields.io/badge/Gazebo-Simulation-red)
+![SolidWorks](https://img.shields.io/badge/SolidWorks-CAD-lightgrey)
 
-A 4-DoF SCARA robot designed in SolidWorks, modelled and controlled in MATLAB / Simulink / Simscape Multibody, and simulated in ROS 2 + Gazebo where it writes the name **AHMED** and draws a star.
+A 4-DoF SCARA robot taken through a complete **Model-Based Design (MBD)** workflow — from CAD design to control to robotics simulation — where it writes **"AHMED"** and draws a **star** using inverse kinematics.
 
-📄 Report PDF, 🎬 montage video and the Simscape model `c.slx` are binary files — download them from the repository Releases (or the Drive folder below).
-☁️ All videos on Google Drive: https://drive.google.com/drive/folders/1D03qwiDv2MUJgbCPGfmoNiRTyXhJ_zZr
+🎬 **[Watch the demo video](video/scara_montage_v4.mp4)** · 📄 **[Read the full report](report/Report_with_ROS.pdf)**
 
-## The four parts in the video
+| Writing "AHMED" | The Robot | Drawing a Star |
+|---|---|---|
+| ![AHMED complete](images/ahmed_complete.png) | ![SCARA robot](images/robot_front.png) | ![Star drawing](images/star.png) |
 
-1. **SolidWorks design** — the SCARA assembly (`Assem3`) modelled part by part: base, link2, link3, vertical shaft (link4) and tool.
-2. **MATLAB GUI + PID** — slider GUI and inverse-kinematics input driving the Simscape Multibody model, plus closed-loop PID position control per joint.
-3. **ROS 2 — writing AHMED** — the same CAD geometry in Gazebo following a 495-point trajectory with pen lifts between strokes, shown from several camera angles.
-4. **ROS 2 — star drawing** — one continuous five-point star trajectory.
+## Overview
 
-## Robot specs
+This project proves a robot in simulation before building hardware:
 
-| Item | Value |
+**SolidWorks → Simscape Multibody → Simulink PID → MATLAB GUI → ROS 2 + Gazebo**
+
+1. **SolidWorks** — mechanical design of the 4-DoF SCARA arm.
+2. **Simscape Multibody** — plant model imported from CAD (`smimport`).
+3. **Simulink** — closed-loop PID position control with saturation and anti-windup.
+4. **MATLAB** — forward/inverse kinematics, trajectory generation, and a slider GUI.
+5. **ROS 2 + Gazebo** — the same robot rebuilt from its own CAD meshes, writing "AHMED" (495-point trajectory) and drawing a star.
+
+## Features
+
+- Forward & inverse kinematics (analytic, elbow-up/elbow-down)
+- DH parameters and workspace analysis
+- Closed-loop PID position control (all 4 joints)
+- MATLAB GUI with live joint sliders and Cartesian (Inverse) control
+- Fuzzy vs PID comparison script
+- ROS 2 packages: name-writing and star-drawing in Gazebo
+- Real CAD geometry and colours in every simulation
+
+## Specifications
+
+| Parameter | Value |
 |---|---|
-| Type | SCARA, 4 DoF (R-R-P-R) |
-| Link lengths | L1 = 360 mm, L2 = 490 mm |
-| Reach | 130–850 mm (geometric) |
-| Joint limits | q1, q2 ±145°, Pz 0–150 mm, q4 ±180° |
-| Kinematics | Analytic FK/IK, cosine law, elbow selection |
-| Control | PID per joint (Simulink), Fuzzy vs PID comparison script |
-| Tools | SolidWorks, MATLAB R2025b, Simulink, Simscape Multibody, ROS 2 Jazzy, Gazebo |
+| Degrees of freedom | 4 (R-R-P-R) |
+| Link 1 length (L1) | 360 mm |
+| Link 2 length (L2) | 490 mm |
+| Reach | 130–850 mm |
+| Joint limits q1 / q2 | ±145° |
+| Prismatic stroke (Pz) | 0–150 mm |
+| Wrist rotation (q4) | ±180° |
+| Trajectory (AHMED) | 495 points |
 
-## Repository layout
+## Repository Structure
 
+```text
+├── images/            Demo screenshots
+├── matlab/            Kinematics, dynamics, PID & fuzzy scripts
+│   └── simscape/      Simscape model (c.slx), GUI and PID builder
+├── ros2/
+│   ├── scara_writes_ahmed/   ROS 2 package: writes "AHMED"
+│   └── idea2_star_drawing/   ROS 2 package: draws a star
+├── solidworks/        Assembly STEP + per-part STL meshes
+├── report/            Full project report (PDF)
+└── video/             Demo montage (MP4)
 ```
-report/       SCARA_Robot_Montage_Report_Ahmed_Atef.pdf
-video/        SCARA_Robot_Montage_Ahmed_Atef.mp4
-solidworks/   SCARA_Assembly_Assem3.STEP + stl/ (5 per-part STL files)
-matlab/       fk_scara.m, ik_scara.m, parameters.m, main.m,
-              fuzzy_vs_pid.m, simulate_pid.m, quintic_trajectory.m, scara_dynamics.m
-matlab/simscape/  c.slx (Simscape model), c_DataFile.m, c.xml,
-              build_scara2_pid.m, scara_gui.m, pid_gui.m,
-              fix_c_model.m, fix_robot_colors.m, 5 STEP part files
-ros2/scara_writes_ahmed/   ROS 2 package: writes AHMED in Gazebo
-ros2/idea2_star_drawing/   ROS 2 package: draws a star
-```
 
-## How to run
+## How to Run
 
-**MATLAB / Simscape** (MATLAB R2025b + Simscape Multibody):
+### MATLAB / Simulink / Simscape
+
 ```matlab
 cd matlab/simscape
-fix_c_model        % joint/tool settings
-fix_robot_colors   % original SolidWorks colours
-scara_gui          % sliders + inverse kinematics
-build_scara2_pid   % builds c_PID.slx (closed-loop PID)
-pid_gui            % PID reference sliders
+fix_c_model        % prepare the Simscape model
+scara_gui          % slider + inverse-kinematics GUI
+build_scara2_pid   % build closed-loop PID model (c_PID.slx)
+pid_gui            % PID reference GUI
 ```
-Keep `c.slx`, `c_DataFile.m` and the five STEP files in the same folder — the model references them by relative name.
 
-**ROS 2** (ROS 2 Jazzy + Gazebo):
+### ROS 2 + Gazebo
+
 ```bash
 colcon build --packages-select scara_writes_ahmed
 source install/setup.bash
 ros2 launch scara_writes_ahmed write_ahmed.launch.py
 ```
 
-## Honest limitations
+## Results
+
+- PID scope tracking verified at 30° (0.52 rad) with reference/actual overlap.
+- Fuzzy vs PID (single joint): Fuzzy 30.00° final, 0% overshoot; PID 29.99° final.
+- In Gazebo, the robot writes "AHMED" and draws a complete five-point star.
+
+## Limitations
 
 - Simulation only — no physical hardware yet.
-- In Gazebo the pen is an added accessory and the ink is spawned line segments, not a physics pen trace.
-- Multi-angle shots were recorded in sequential deterministic runs (one camera per run), then edited together.
-- Gazebo ran below real time on the recording laptop, so videos are time-compressed and some lag remains visible.
-- Fuzzy control is a MATLAB script comparison on one joint (`fuzzy_vs_pid.m`), not Simulink blocks; PID is the controller in the model.
-- The included `c.slx` is the fixed version (relative data-file path, Pz unit in metres, joint limits enabled); verify it on your MATLAB R2025b before relying on it.
+- Pen ink in Gazebo is spawned segments, not a physics trace.
+- Multi-angle video uses sequential deterministic runs, not simultaneous cameras.
+- Gazebo runs below real time on the development laptop (visible lag).
+
+## Author
+
+**Ahmed Atef Erfan Ibrahim** — Mechatronics Engineering, Benha University.
+
+Next step: real hardware. 🤖
